@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaF A1 – Kapitel 3: Studentenleben</title>
+  <style>
+    :root {
+      --paper-bg: #ede9dd;
+      --brand-blue: #0087c1;
+      --brand-blue-dark: #006b99;
+      --surface: rgba(255, 253, 249, 0.96);
+      --text: #222222;
+      --muted: #57534e;
+      --border: #d8d1c1;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --shadow: 0 10px 28px -6px rgba(45, 38, 26, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(230,225,215,0.3) 100%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 80px 80px 80px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Wasserzeichen (NUR in der Mitte, im Vordergrund) */
+    .watermark-mid {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 1000px;
+      height: 600px;
+      background-image: url('abs-logo.jpeg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Vertikale Schrift und Linien */
+    .margin-rail-left, .margin-rail-right {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: stretch;
+      z-index: 15;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .margin-rail-text {
+      writing-mode: vertical-rl;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #000000;
+      white-space: nowrap;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .margin-rail-line {
+      width: 3px;
+      background-color: var(--brand-blue);
+      border-radius: 999px;
+    }
+
+    /* Links: Erst Schrift, dann Linie */
+    .margin-rail-left { left: 25px; }
+    .margin-rail-left .margin-rail-text {
+      transform: rotate(180deg);
+      margin-right: 8px;
+    }
+
+    /* Rechts: Erst Linie, dann Schrift */
+    .margin-rail-right { right: 25px; }
+    .margin-rail-right .margin-rail-text {
+      margin-left: 8px;
+    }
+
+    .book-shell {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo-area { display: flex; align-items: center; gap: 1rem; }
+    .logo-area img { height: 60px; width: auto; object-fit: contain; }
+    
+    .title-area h1 { font-size: 1.3rem; margin: 0; color: #1e293b; }
+    .title-area .badge { display: inline-block; font-size: 0.75rem; font-weight: bold; background: rgba(0,135,193,0.1); color: var(--brand-blue-dark); padding: 2px 10px; border-radius: 99px; margin-bottom: 6px; border: 1px solid rgba(0,135,193,0.25); }
+    
+    .header-right { display: flex; align-items: center; gap: 15px; }
+    
+    .qr-container { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .qr-container img { width: 55px; height: 55px; border: 1px solid var(--border); border-radius: 8px; padding: 3px; background: white; object-fit: contain; }
+
+    .score-area { text-align: right; background: #f9f8f4; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border); }
+    .score-area .label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: bold; }
+    .score-area .val { font-size: 1.3rem; font-weight: 800; color: #1e293b; }
+    .score-area .val span.ok { color: var(--ok); }
+    .reset-btn { margin-top: 6px; background: white; border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; width: 100%; font-weight: bold; color: var(--muted); transition: 0.2s; }
+    .reset-btn:hover { background: #f0f0f0; }
+
+    /* Rubriken Filter */
+    .categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+    .cat-btn { padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #f4f1e8; color: #1e293b; transition: 0.2s; }
+    .cat-btn:hover { background: #e6e0d1; }
+    .cat-btn.active { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
+
+    /* Frage */
+    .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .q-num { font-size: 0.9rem; font-weight: bold; background: #1e293b; color: white; padding: 6px 12px; border-radius: 8px; }
+    .q-cat { font-size: 0.9rem; font-weight: bold; background: rgba(0,135,193,0.1); color: var(--brand-blue-dark); padding: 6px 12px; border-radius: 8px; }
+    
+    .q-text { font-size: 1.4rem; font-weight: 700; color: #1e293b; margin: 0 0 2rem 0; line-height: 1.4; }
+
+    /* Audio Box */
+    .audio-box { background: #f9f8f4; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 2rem; }
+    .audio-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .audio-btn { padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: #1e293b; transition: 0.2s; }
+    .audio-btn:hover { background: #f4f1e8; }
+    .audio-btn.primary { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
+    .audio-btn.primary:hover { background: var(--brand-blue-dark); }
+    .transcript { margin-top: 12px; padding: 16px; background: white; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; white-space: pre-wrap; color: #333; display: none; }
+
+    /* Optionen */
+    .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 2rem; }
+    .opt-btn { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border); background: white; text-align: left; cursor: pointer; font-size: 1.05rem; color: #1e293b; transition: all 0.2s; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--brand-blue); background: rgba(0,135,193,0.05); transform: translateX(4px); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #f4f1e8; border: 1px solid var(--border); font-size: 1rem; font-weight: bold; flex-shrink: 0; }
+    
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); font-weight: bold; }
+    .opt-btn.correct .opt-letter { background: var(--ok); color: white; border-color: var(--ok); }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err); }
+    .opt-btn.wrong .opt-letter { background: var(--err); color: white; border-color: var(--err); }
+    .opt-btn.disabled { opacity: 0.5; background: #f4f1e8; }
+
+    /* Feedback */
+    .feedback { padding: 20px; border-radius: 12px; font-size: 1rem; margin-bottom: 2rem; }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
+    .feedback.err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err); }
+    .feedback .head { font-weight: bold; margin-bottom: 6px; font-size: 1.1rem; }
+    .feedback .desc { color: #333; }
+
+    /* Weiter Button */
+    .next-btn-container { display: flex; justify-content: flex-end; }
+    .btn-next { padding: 14px 40px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; background: var(--brand-blue); color: white; border: none; transition: background 0.2s; display: none; }
+    .btn-next:hover { background: var(--brand-blue-dark); }
+
+    /* Footer (Adresse unten) */
+    .fixed-bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(237, 233, 221, 0.95);
+      backdrop-filter: blur(4px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      z-index: 25;
+    }
+
+    /* Ergebnisse */
+    .result-screen { text-align: center; padding: 4rem 1rem; display: none; }
+    .result-screen h2 { font-size: 2.5rem; color: var(--brand-blue-dark); margin-bottom: 1rem; }
+    .result-screen p { font-size: 1.3rem; margin-bottom: 2rem; }
+    .result-screen .btn-next { display: inline-block; }
+
+    @media (max-width: 900px) {
+      body { padding: 10px 35px 80px 35px; }
+      .margin-rail-left { left: 5px; }
+      .margin-rail-right { right: 5px; }
+      .margin-rail-text { font-size: 0.55rem; }
+      .paper-card { padding: 1.5rem; }
+      .q-text { font-size: 1.2rem; }
+      .opt-btn { padding: 12px; font-size: 0.95rem; }
+      .logo-area img { height: 40px; }
+      .header-right { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Wasserzeichen (Nur Mitte, Vordergrund) -->
+  <div class="watermark-mid"></div>
+
+  <!-- Linke Seite: Erst Schrift, dann Linie -->
+  <div class="margin-rail-left" aria-hidden="true">
+    <span class="margin-rail-text">© ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra</span>
+    <span class="margin-rail-line"></span>
+  </div>
+
+  <!-- Rechte Seite: Erst Linie, dann Schrift -->
+  <div class="margin-rail-right" aria-hidden="true">
+    <span class="margin-rail-line"></span>
+    <span class="margin-rail-text">© ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra</span>
+  </div>
+
+  <div class="book-shell">
+    <!-- Header -->
+    <header class="paper-card" id="main-header">
+      <div class="header-top">
+        <div class="logo-area">
+          <img src="abs-logo.jpeg" alt="ABS Logo">
+          <div class="title-area">
+            <div class="badge">DaF kompakt neu A1 • Kapitel 3</div>
+            <h1>Studentenleben</h1>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <!-- QR Code oben links vom Punkte Feld -->
+          <div class="qr-container">
+            <a href="https://instagram.com/abs.sprachzentrum" target="_blank">
+              <img src="qr-code.png" alt="QR Code Instagram">
+            </a>
+          </div>
+          
+          <div class="score-area">
+            <div class="label">Punkte / Max.</div>
+            <div class="val"><span id="score-val" class="ok">0</span> / <span id="max-score-val">65</span></div>
+            <button id="reset-btn" class="reset-btn">Neu starten</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Rubriken Filter -->
+      <div id="category-tabs" class="categories"></div>
+    </header>
+
+    <!-- Fragen Container -->
+    <main id="quiz-container" class="paper-card">
+      <div id="question-view">
+        <div class="question-header">
+          <span class="q-num" id="q-num">Frage 1 / 65</span>
+          <span class="q-cat" id="q-cat">Kategorie</span>
+        </div>
+        
+        <h2 class="q-text" id="q-text">Frage Text...</h2>
+        
+        <div id="audio-container"></div>
+        
+        <div class="options" id="options-container"></div>
+        
+        <div id="feedback-container"></div>
+        
+        <div class="next-btn-container">
+          <button id="next-btn" class="btn-next">Weiter</button>
+        </div>
+      </div>
+
+      <!-- Ergebnis Ansicht -->
+      <div id="result-view" class="result-screen">
+        <h2>Quiz beendet!</h2>
+        <p>Du hast <strong id="final-score">0</strong> von <span id="final-max">65</span> Punkten erreicht.</p>
+        <button class="btn-next" onclick="location.reload()">Nochmal versuchen</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer (Adresse unten) -->
+  <div class="fixed-bottom-bar">
+    © ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra
+  </div>
+
+  <script>
+    const CATEGORIES = ["Alle Rubriken", "Hörverstehen", "Leseverstehen", "Grammatik", "Wortschatz", "Lückentext"];
+
+    const QUESTIONS = [
+      // --- HÖRVERSTEHEN (20 Fragen) ---
+      { id: 1, category: "Hörverstehen", prompt: "Hören Sie das Gespräch von Franziska und Niels. In welchem Semester ist Franziska?", audioText: "Niels: Und wie ist es im ersten Semester an der Universität in Greifswald? Du studierst Wirtschaft, oder? Franziska: Ja genau.", transcript: "Niels: Und wie ist es im ersten Semester an der Universität in Greifswald? Du studierst Wirtschaft, oder? Franziska: Ja genau.", options: ["Im dritten Semester", "Im ersten Semester", "Im zweiten Semester", "Sie ist schon fertig"], correctIndex: 1, explanation: "Niels fragt: „Und wie ist es im ersten Semester...“ Franziska bestätigt dies." },
+      { id: 2, category: "Hörverstehen", prompt: "Warum war der Semesterbeginn für Franziska stressig?", audioText: "Franziska: Der Semesterbeginn im Oktober war ziemlich stressig. Wir sind 300 Studenten im ersten Semester. Am Anfang war alles neu und ich hatte viele Fragen.", transcript: "Franziska: Der Semesterbeginn im Oktober war ziemlich stressig. Wir sind 300 Studenten im ersten Semester. Am Anfang war alles neu und ich hatte viele Fragen.", options: ["Weil sie viele Prüfungen hatte.", "Weil sie umziehen musste.", "Weil alles neu war und sie viele Fragen hatte (z.B. zu Vorlesungen und Professoren).", "Weil sie kein Geld hatte."], correctIndex: 2, explanation: "Franziska sagt: „Am Anfang war alles neu und ich hatte viele Fragen: Wann sind die Vorlesungen? Wo sind die Übungen? Wie heißen die Professoren?“" },
+      { id: 3, category: "Hörverstehen", prompt: "Wann hat Franziska keine Zeit für Niels?", audioText: "Franziska: Mein Stundenplan ist sehr voll... Montag geht gar nicht. Da habe ich am Vormittag zwei Vorlesungen, und am Montagnachmittag habe ich auch keine Zeit. Da ist Mathematikvorlesung.", transcript: "Franziska: Mein Stundenplan ist sehr voll... Montag geht gar nicht. Da habe ich am Vormittag zwei Vorlesungen, und am Montagnachmittag habe ich auch keine Zeit. Da ist Mathematikvorlesung.", options: ["Am Dienstagnachmittag", "Am Montag (weder vormittags noch nachmittags)", "Am Samstagabend", "Am Wochenende"], correctIndex: 1, explanation: "Franziska sagt klar: „Montag geht gar nicht.“ Sie hat vormittags und nachmittags Vorlesungen." },
+      { id: 4, category: "Hörverstehen", prompt: "Warum kann Franziska am Donnerstag nicht?", audioText: "Franziska: Am Mittwoch- und Donnerstagnachmittag kann ich auch nicht. Da sind Übungen. Am Donnerstag ist außerdem Sprechstunde bei Professor Beyer. Ich habe einen Termin um 19 Uhr.", transcript: "Franziska: Am Mittwoch- und Donnerstagnachmittag kann ich auch nicht. Da sind Übungen. Am Donnerstag ist außerdem Sprechstunde bei Professor Beyer. Ich habe einen Termin um 19 Uhr.", options: ["Wegen einer Sprechstunde bei Professor Beyer um 19 Uhr", "Weil sie jobben muss", "Weil sie bei Oma isst", "Weil sie ein Referat schreibt"], correctIndex: 0, explanation: "Sie hat Übungen und zusätzlich einen Termin bei Professor Beyer um 19 Uhr." },
+      { id: 5, category: "Hörverstehen", prompt: "Wann arbeitet Franziska im Supermarkt?", audioText: "Clara: Von wann bis wann arbeitest du? Franziska: Von zwei bis acht.", transcript: "Clara: Von wann bis wann arbeitest du? Franziska: Von zwei bis acht.", options: ["Von 14:00 bis 20:00 Uhr", "Von 14:00 bis 22:00 Uhr", "Von 10:00 bis 18:00 Uhr", "Von 8:00 bis 14:00 Uhr"], correctIndex: 0, explanation: "Franziska sagt: „Von zwei bis acht“ – also von 14:00 bis 20:00 Uhr." },
+      { id: 6, category: "Hörverstehen", prompt: "Warum kann Franziska am Freitagabend nicht mit Clara kochen?", audioText: "Franziska: Tut mir leid, am Freitagabend geht gar nicht. Ich halte bald ein Referat und arbeite mit zwei Kommilitonen zusammen.", transcript: "Franziska: Tut mir leid, am Freitagabend geht gar nicht. Ich halte bald ein Referat und arbeite mit zwei Kommilitonen zusammen.", options: ["Sie muss länger im Supermarkt arbeiten.", "Sie muss ein Referat mit zwei Kommilitonen vorbereiten.", "Sie geht zu Oma Martha.", "Sie hat keine Lust."], correctIndex: 1, explanation: "Sie sagt: „Ich halte bald ein Referat und arbeite mit zwei Kommilitonen zusammen.“" },
+      { id: 7, category: "Hörverstehen", prompt: "Was ist im Angebot bei Heumanns Frischemarkt (Laut Oma Martha)?", audioText: "Franziska: Bananen sind nicht im Angebot, aber Weintrauben. Sie kosten nur 2 Euro 19 und sind wirklich lecker. Bohnen sind auch im Angebot.", transcript: "Franziska: Bananen sind nicht im Angebot, aber Weintrauben. Sie kosten nur 2 Euro 19 und sind wirklich lecker. Bohnen sind auch im Angebot.", options: ["Bananen und Äpfel", "Weintrauben und Bohnen", "Nur Fleisch", "Müsli und Marmelade"], correctIndex: 1, explanation: "Franziska sagt: „Bananen sind nicht im Angebot, aber Weintrauben... Bohnen sind auch im Angebot.“" },
+      { id: 8, category: "Hörverstehen", prompt: "Wie viel kostet 1 Kilo Rindfleisch im Angebot?", audioText: "Franziska: 1 Kilo Rindfleisch kostet nur 9,99 Euro.", transcript: "Franziska: Das Rindfleisch und die Geflügelfleischwurst sind im Angebot. 1 Kilo Rindfleisch kostet nur 9,99 Euro...", options: ["3,99 Euro", "9,99 Euro", "2,19 Euro", "0,97 Euro"], correctIndex: 1, explanation: "Sie nennt den Preis: „1 Kilo Rindfleisch kostet nur 9,99 Euro.“" },
+      { id: 9, category: "Hörverstehen", prompt: "Was kostet die Flasche Mineralwasser?", audioText: "Franziska: Die Flasche Mineralwasser kostet 79 Cent.", transcript: "Oma: Und Getränke? Franziska: Bier und Mineralwasser sind im Angebot. Die Flasche Mineralwasser kostet 79 Cent.", options: ["1,09 Euro", "79 Cent", "2,19 Euro", "0,39 Euro"], correctIndex: 1, explanation: "Franziska sagt: „Die Flasche Mineralwasser kostet 79 Cent.“" },
+      { id: 10, category: "Hörverstehen", prompt: "Wann hat Professor Jung seine Vorlesung?", audioText: "Frau Bultmann: Professor Jung hat um Viertel nach zehn Vorlesung. Er ist schon im Hörsaal. Die Vorlesung dauert bis Viertel vor zwölf.", transcript: "Frau Bultmann: Professor Jung hat um Viertel nach zehn Vorlesung. Er ist schon im Hörsaal. Die Vorlesung dauert bis Viertel vor zwölf.", options: ["Von 10:15 bis 11:45 Uhr", "Von 10:00 bis 12:00 Uhr", "Von 9:30 bis 11:00 Uhr", "Von 11:00 bis 12:30 Uhr"], correctIndex: 0, explanation: "Viertel nach zehn ist 10:15 Uhr. Viertel vor zwölf ist 11:45 Uhr." },
+      { id: 11, category: "Hörverstehen", prompt: "Wann ist Professor Jung laut Frau Bultmann in der Mensa?", audioText: "Frau Bultmann: Und um zwölf Uhr isst er sicher in der Mensa.", transcript: "Frau Bultmann: ... Und um zwölf Uhr isst er sicher in der Mensa.", options: ["Um 11:45 Uhr", "Um 12:00 Uhr", "Um 13:00 Uhr", "Um 14:00 Uhr"], correctIndex: 1, explanation: "Frau Bultmann sagt: „Und um zwölf Uhr isst er sicher in der Mensa.“" },
+      { id: 12, category: "Hörverstehen", prompt: "Welchen Termin schlägt Frau Bultmann für Franziska vor, damit sie Professor Jung kurz sprechen kann?", audioText: "Frau Bultmann: Dann kommen Sie doch um fünf vor halb zwei. Fünf Minuten Zeit hat er bestimmt für Sie.", transcript: "Frau Bultmann: Dann kommen Sie doch um fünf vor halb zwei. Fünf Minuten Zeit hat er bestimmt für Sie. Oder aber Sie kommen um drei Uhr.", options: ["Um 13:25 Uhr (fünf vor halb zwei)", "Um 13:15 Uhr (Viertel nach eins)", "Um 14:00 Uhr", "Um 15:00 Uhr"], correctIndex: 0, explanation: "Halb zwei ist 13:30 Uhr. Fünf vor halb zwei ist 13:25 Uhr." },
+      { id: 13, category: "Hörverstehen", prompt: "Warum ist Franziska am Dienstagvormittag frei, aber nicht am Nachmittag?", audioText: "Niels: Und am Dienstag? Am Dienstagvormittag arbeite ich, aber am Dienstagnachmittag habe ich frei. Franziska: Am Dienstagvormittag habe ich Zeit, aber nicht am Nachmittag. Da habe ich auch Vorlesung.", transcript: "Niels: Und am Dienstag? Am Dienstagvormittag arbeite ich, aber am Dienstagnachmittag habe ich frei. Franziska: Am Dienstagvormittag habe ich Zeit, aber nicht am Nachmittag. Da habe ich auch Vorlesung. Und um 17 Uhr habe ich einen Termin beim Arzt.", options: ["Weil sie am Nachmittag einen Arzttermin hat und eine Vorlesung besucht.", "Weil sie am Nachmittag jobbt.", "Weil sie am Nachmittag bei Oma ist.", "Weil sie am Nachmittag ein Referat hält."], correctIndex: 0, explanation: "Sie sagt: „Da habe ich auch Vorlesung. Und um 17 Uhr habe ich einen Termin beim Arzt.“" },
+      { id: 14, category: "Hörverstehen", prompt: "Was macht Niels am Dienstagnachmittag?", audioText: "Niels: Am Dienstagvormittag arbeite ich, aber am Dienstagnachmittag habe ich frei.", transcript: "Niels: Am Dienstagvormittag arbeite ich, aber am Dienstagnachmittag habe ich frei.", options: ["Er hat Vorlesung.", "Er hat frei.", "Er arbeitet.", "Er schreibt eine Klausur."], correctIndex: 1, explanation: "Niels sagt: „... aber am Dienstagnachmittag habe ich frei.“" },
+      { id: 15, category: "Hörverstehen", prompt: "Wann treffen sich Niels und Franziska schließlich?", audioText: "Franziska: Aber am Wochenende, also Samstag und Sonntag, kann ich. Niels: Samstagabend passt gut. Da arbeite ich auch nicht. Super! Also, bis Samstagabend.", transcript: "Franziska: Aber am Wochenende, also Samstag und Sonntag, kann ich. Niels: Samstagabend passt gut. Da arbeite ich auch nicht. Super! Also, bis Samstagabend.", options: ["Am Freitagabend", "Am Samstagabend", "Am Sonntagmorgen", "Am Montagmittag"], correctIndex: 1, explanation: "Sie einigen sich auf Samstagabend: „Samstagabend passt gut.“" },
+      { id: 16, category: "Hörverstehen", prompt: "Wie lange hat der Supermarkt von Heumanns geöffnet?", audioText: "Clara: Schließt dann der Supermarkt? Franziska: Nein, um 10. Der Supermarkt ist von morgens sieben bis abends 10 Uhr geöffnet.", transcript: "Clara: Schließt dann der Supermarkt? Franziska: Nein, um 10. Der Supermarkt ist von morgens sieben bis abends 10 Uhr geöffnet.", options: ["Von 8:00 bis 20:00 Uhr", "Von 7:00 bis 22:00 Uhr", "Von 9:00 bis 18:00 Uhr", "Von 6:00 bis 20:00 Uhr"], correctIndex: 1, explanation: "Franziska sagt: „Der Supermarkt ist von morgens sieben bis abends 10 Uhr geöffnet.“ (07:00 bis 22:00 Uhr)." },
+      { id: 17, category: "Hörverstehen", prompt: "Was schreibt Franziska im Supermarkt-Angebot über Geflügelfleischwurst?", audioText: "Franziska: 100 Gramm Geflügelfleischwurst kosten nur 97 Cent.", transcript: "Franziska: ... die Geflügelfleischwurst ... 100 Gramm Geflügelfleischwurst kosten nur 97 Cent.", options: ["1 Kilo kostet 9,99 Euro.", "100 Gramm kosten 97 Cent.", "500 Gramm kosten 3,99 Euro.", "100 Gramm kosten 0,89 Euro."], correctIndex: 1, explanation: "Franziska nennt den Preis: „100 Gramm Geflügelfleischwurst kosten nur 97 Cent.“" },
+      { id: 18, category: "Hörverstehen", prompt: "Was für ein Problem hat Niels mit seiner Arbeit im Krankenhaus?", audioText: "Niels: Es ist interessant, aber die Arbeitszeiten in der Klinik sind nicht so toll: Ich arbeite oft am Abend und in der Nacht.", transcript: "Niels: Es ist interessant, aber die Arbeitszeiten in der Klinik sind nicht so toll: Ich arbeite oft am Abend und in der Nacht.", options: ["Er verdient zu wenig Geld.", "Er muss oft abends und nachts arbeiten.", "Er mag die Ärzte nicht.", "Er hat zu viel Freizeit."], correctIndex: 1, explanation: "Niels sagt: „... die Arbeitszeiten in der Klinik sind nicht so toll: Ich arbeite oft am Abend und in der Nacht.“" },
+      { id: 19, category: "Hörverstehen", prompt: "Was möchte Franziska am Samstagabend machen?", audioText: "Franziska: Aber am Wochenende, also Samstag und Sonntag, kann ich. Niels: Samstagabend passt gut. Da arbeite ich auch nicht. Super! Also, bis Samstagabend.", transcript: "Franziska: Aber am Wochenende, also Samstag und Sonntag, kann ich. Niels: Samstagabend passt gut.", options: ["Sie möchte mit Niels ausgehen / sich treffen.", "Sie möchte im Supermarkt arbeiten.", "Sie möchte ein Referat schreiben.", "Sie möchte zu Oma Martha gehen."], correctIndex: 0, explanation: "Sie suchen einen gemeinsamen Termin zum Treffen. „Samstagabend passt gut.“" },
+      { id: 20, category: "Hörverstehen", prompt: "Was braucht Oma Martha nicht aus dem Supermarkt?", audioText: "Oma: Bohnen brauche ich nicht. Und was ist mit Fleisch? ... Müsli mag ich nicht.", transcript: "Oma: Bohnen brauche ich nicht. Und was ist mit Fleisch? ... Oma: Müsli mag ich nicht. Und was ist mit Brot?", options: ["Bananen", "Bohnen und Müsli", "Weintrauben", "Brot"], correctIndex: 1, explanation: "Oma Martha sagt: „Bohnen brauche ich nicht.“ und „Müsli mag ich nicht.“" },
+
+      // --- LESEVERSTEHEN (10 Fragen) ---
+      { id: 21, category: "Leseverstehen", prompt: "Lesen Sie den Supermarkt-Prospekt. Wie viel kostet 1kg Äpfel?", options: ["2,49 €", "2,19 €", "2,78 €", "1,09 €"], correctIndex: 0, explanation: "Im Prospekt steht bei Äpfeln: „1kg 2,49 €“." },
+      { id: 22, category: "Leseverstehen", prompt: "Wie viel kostet ein Glas Marmelade (350g)?", options: ["2,19 €", "3,95 €", "4,97 €", "1,39 €"], correctIndex: 0, explanation: "Im Prospekt steht: „Marmelade 350g-Glas 2,19 €“." },
+      { id: 23, category: "Leseverstehen", prompt: "Welches Brot kostet 2,76 € (500g)?", options: ["Schwarzbrot", "Vollkornbrot", "Brötchen", "Geflügelfleischwurst"], correctIndex: 1, explanation: "Im Prospekt steht: „Vollkornbrot 500g 2,76 €“." },
+      { id: 24, category: "Leseverstehen", prompt: "Sie möchten 500g Hackfleisch kaufen. Wie viel müssen Sie bezahlen?", options: ["9,99 €", "3,99 €", "0,89 €", "2,78 €"], correctIndex: 1, explanation: "Im Prospekt steht: „Hackfleisch 500g-Schale 3,99 €“." },
+      { id: 25, category: "Leseverstehen", prompt: "Was ist ein „Angebot“ im Supermarkt?", options: ["Ein Produkt, das gerade besonders günstig ist.", "Ein Produkt, das es nicht mehr gibt.", "Eine Rechnung, die man bezahlen muss.", "Ein Ort, an dem man Essen bestellt."], correctIndex: 0, explanation: "Ein Angebot (Sonderangebot) ist eine Ware, die zu einem reduzierten Preis verkauft wird." },
+      { id: 26, category: "Leseverstehen", prompt: "Lesen Sie: „Ich habe am Montagvormittag zwei Vorlesungen. Am Montagnachmittag habe ich auch keine Zeit.“ – Wann hat Franziska am Montag keine Zeit?", options: ["Nur am Vormittag", "Den ganzen Tag (Vormittag und Nachmittag)", "Nur am Abend", "Nur am Nachmittag"], correctIndex: 1, explanation: "Der Text sagt, sie hat vormittags Vorlesungen und nachmittags ebenfalls keine Zeit (Mathematik)." },
+      { id: 27, category: "Leseverstehen", prompt: "Was ist eine „Mensa“?", options: ["Ein Ort an der Uni, an dem man günstig essen kann.", "Ein Raum für Prüfungen.", "Das Büro des Professors.", "Eine Bibliothek."], correctIndex: 0, explanation: "Die Mensa ist die Kantine an der Universität." },
+      { id: 28, category: "Leseverstehen", prompt: "Was macht man in einer „Sprechstunde“ an der Uni?", options: ["Man schreibt eine Klausur.", "Man spricht mit dem Professor / der Professorin.", "Man isst zu Mittag.", "Man hält ein Referat."], correctIndex: 1, explanation: "In der Sprechstunde können Studenten Fragen mit dem Dozenten klären." },
+      { id: 29, category: "Leseverstehen", prompt: "Was ist eine „Klausur“?", options: ["Eine mündliche Prüfung", "Eine schriftliche Prüfung", "Ein Vortrag", "Eine Vorlesung"], correctIndex: 1, explanation: "Eine Klausur ist eine schriftliche Prüfung." },
+      { id: 30, category: "Leseverstehen", prompt: "Was macht man bei einem „Referat“?", options: ["Man hört zu.", "Man trägt ein Thema vor / hält einen Vortrag.", "Man schreibt eine Klausur.", "Man kauft ein."], correctIndex: 1, explanation: "Ein Referat ist ein Vortrag, den man meist in einem Seminar hält." },
+
+      // --- GRAMMATIK (15 Fragen) ---
+      { id: 31, category: "Grammatik", prompt: "Negation: „Ich habe ___ Zeit.“", options: ["nicht", "kein", "keine", "keinen"], correctIndex: 2, explanation: "„Zeit“ ist feminin (die Zeit). Die Negation mit Artikel ist „keine“." },
+      { id: 32, category: "Grammatik", prompt: "Negation: „Das ist ___ gute Idee.“", options: ["kein", "keine", "nicht", "keinen"], correctIndex: 2, explanation: "Adjektive und ganze Sätze werden mit „nicht“ verneint, nicht mit „kein“." },
+      { id: 33, category: "Grammatik", prompt: "Negation: „Ich habe ___ Auto.“", options: ["nicht", "kein", "keine", "keinen"], correctIndex: 1, explanation: "„Auto“ ist neutral (das Auto). Negation: „kein Auto“." },
+      { id: 34, category: "Grammatik", prompt: "Negation: „Ich brauche ___ Computer.“", options: ["kein", "keine", "keinen", "nicht"], correctIndex: 2, explanation: "„Computer“ ist maskulin (der Computer). Im Akkusativ: „keinen Computer“." },
+      { id: 35, category: "Grammatik", prompt: "Tageszeiten: Wann sagt man „am“?", options: ["am Morgen, am Vormittag, am Nachmittag, am Abend", "in der Nacht", "um Morgen", "im Morgen"], correctIndex: 0, explanation: "Für Tageszeiten (außer Nacht) verwendet man die Präposition „am“." },
+      { id: 36, category: "Grammatik", prompt: "Tageszeiten: Welche Präposition passt zu „Nacht“?", options: ["am Nacht", "in der Nacht", "um Nacht", "im Nacht"], correctIndex: 1, explanation: "Es heißt „in der Nacht“." },
+      { id: 37, category: "Grammatik", prompt: "Uhrzeit: Wie sagt man „14:00 Uhr“ auf Deutsch?", options: ["um zwei Uhr", "um vierzehn Uhr", "am zwei Uhr", "in zwei Uhr"], correctIndex: 0, explanation: "14:00 Uhr ist im Alltag „zwei Uhr“ (nachmittags). Mit der Präposition: „um zwei Uhr“." },
+      { id: 38, category: "Grammatik", prompt: "Uhrzeit: Was bedeutet „Viertel vor zwölf“?", options: ["11:15 Uhr", "11:45 Uhr", "12:15 Uhr", "12:45 Uhr"], correctIndex: 1, explanation: "Viertel vor zwölf bedeutet 15 Minuten vor 12:00 Uhr, also 11:45 Uhr." },
+      { id: 39, category: "Grammatik", prompt: "Uhrzeit: Was bedeutet „halb zwei“?", options: ["01:30 Uhr", "02:30 Uhr", "01:15 Uhr", "02:15 Uhr"], correctIndex: 0, explanation: "Im Deutschen bedeutet „halb zwei“ 30 Minuten vor zwei Uhr, also 01:30 Uhr." },
+      { id: 40, category: "Grammatik", prompt: "Zeitdauer: „Ich arbeite ___ 14.00 ___ 20.00 Uhr.“", options: ["von ... bis", "am ... um", "in ... um", "ab ... bis"], correctIndex: 0, explanation: "Um einen Zeitraum anzugeben, nutzt man „von ... bis“." },
+      { id: 41, category: "Grammatik", prompt: "Wochentage: Welche Präposition ist richtig? „___ Montag habe ich keine Zeit.“", options: ["Am", "Im", "Um", "In"], correctIndex: 0, explanation: "Wochentage stehen mit der Präposition „am“ (am Montag)." },
+      { id: 42, category: "Grammatik", prompt: "Negation: „Er kommt heute ___ .“", options: ["kein", "keine", "nicht", "nichts"], correctIndex: 2, explanation: "Hier wird eine Handlung / ein ganzer Satz verneint: „Er kommt heute nicht.“" },
+      { id: 43, category: "Grammatik", prompt: "Negation: „Ich habe ___ Geschwister.“", options: ["nicht", "kein", "keine", "keinen"], correctIndex: 2, explanation: "„Geschwister“ ist Plural. Negation: „keine Geschwister“." },
+      { id: 44, category: "Grammatik", prompt: "Negation: „Das Wetter ist heute ___ schön.“", options: ["kein", "keine", "nicht", "keinen"], correctIndex: 2, explanation: "Adjektive werden mit „nicht“ verneint: „nicht schön“." },
+      { id: 45, category: "Grammatik", prompt: "Tageszeiten: Wann ist „Vormittag“?", options: ["05:00 - 09:00 Uhr", "09:00 - 11:30 Uhr", "11:30 - 14:00 Uhr", "14:00 - 17:30 Uhr"], correctIndex: 1, explanation: "Laut Buch ist der Vormittag von 09:00 bis 11:30 Uhr." },
+
+      // --- WORTSCHATZ (12 Fragen) ---
+      { id: 46, category: "Wortschatz", prompt: "Was ist eine „Vorlesung“?", options: ["Ein Kurs, in dem der Professor vorne spricht und die Studenten zuhören.", "Ein Praktikum im Supermarkt.", "Eine schriftliche Prüfung.", "Ein Essen in der Mensa."], correctIndex: 0, explanation: "In einer Vorlesung hält der Dozent einen Vortrag vor vielen Studenten." },
+      { id: 47, category: "Wortschatz", prompt: "Was ist „jobben“?", options: ["Vollzeit arbeiten", "Ein bisschen arbeiten / einen Nebenjob haben", "Arbeitslos sein", "In Rente gehen"], correctIndex: 1, explanation: "„Jobben“ bedeutet, einer (meist geringfügigen) Arbeit nachzugehen, oft neben dem Studium." },
+      { id: 48, category: "Wortschatz", prompt: "Was ist ein „Tutorium“?", options: ["Eine Prüfung", "Eine Übungsgruppe an der Uni, oft von älteren Studenten geleitet", "Das Büro des Professors", "Die Mensa"], correctIndex: 1, explanation: "Ein Tutorium ist eine begleitende Übungsveranstaltung zum Vertiefen des Stoffs." },
+      { id: 49, category: "Wortschatz", prompt: "Was ist „Obst“?", options: ["Tomaten und Gurken", "Äpfel, Bananen und Weintrauben", "Brot und Brötchen", "Milch und Käse"], correctIndex: 1, explanation: "Äpfel, Bananen und Weintrauben sind Obst. Gemüse sind z.B. Bohnen." },
+      { id: 50, category: "Wortschatz", prompt: "Was ist eine Mengenangabe für Flüssigkeiten (z.B. Milch)?", options: ["ein Kilo", "ein Liter", "ein Stück", "ein Beutel"], correctIndex: 1, explanation: "Flüssigkeiten wie Milch werden in Litern (l) angegeben." },
+      { id: 51, category: "Wortschatz", prompt: "Was ist eine Mengenangabe für Brot?", options: ["ein Liter", "ein Stück / ein Laib", "ein Kilo", "ein Becher"], correctIndex: 1, explanation: "Brot kauft man oft als „Laib“ (das ganze Brot) oder in Scheiben (Stück)." },
+      { id: 52, category: "Wortschatz", prompt: "Was ist eine „Packung“?", options: ["Eine Verpackung für z.B. Müsli oder Kaffee", "Eine Flasche für Wasser", "Ein Glas für Marmelade", "Eine Dose für Limonade"], correctIndex: 0, explanation: "Müsli oder Kaffee werden oft in Packungen verkauft (z.B. 175g-Packung)." },
+      { id: 53, category: "Wortschatz", prompt: "Was ist ein „Becher“?", options: ["Ein Behälter für Joghurt", "Ein Behälter für Bier", "Ein Behälter für Brot", "Ein Behälter für Fleisch"], correctIndex: 0, explanation: "Joghurt wird oft in Bechern (z.B. 125g-Becher) verkauft." },
+      { id: 54, category: "Wortschatz", prompt: "Was bedeutet „Sprechstunde“ an der Uni?", options: ["Die Zeit, in der man mit dem Professor sprechen kann.", "Eine Stunde, in der man sprechen übt.", "Die Mittagspause.", "Eine Party."], correctIndex: 0, explanation: "Die Sprechstunde ist die Beratungszeit des Dozenten." },
+      { id: 55, category: "Wortschatz", prompt: "Was ist „Geflügelfleischwurst“?", options: ["Wurst aus Rindfleisch", "Wurst aus Schweinefleisch", "Wurst aus Hühner-/Putenfleisch", "Wurst aus Lammfleisch"], correctIndex: 2, explanation: "Geflügel bezieht sich auf Hühner, Puten etc." },
+      { id: 56, category: "Wortschatz", prompt: "Was ist ein „Kasten“ (Getränke)?", options: ["Eine Flasche", "Eine Kiste, in der mehrere Flaschen (z.B. Bier) sind", "Eine Dose", "Ein Glas"], correctIndex: 1, explanation: "Ein Bierkasten ist eine Kiste mit mehreren Flaschen." },
+      { id: 57, category: "Wortschatz", prompt: "Was ist eine „Dose“?", options: ["Ein Behälter aus Metall für z.B. Limonade", "Ein Glas für Marmelade", "Eine Tüte für Müsli", "Eine Kiste für Bier"], correctIndex: 0, explanation: "Limonade gibt es oft in Dosen (0,33 l-Dose)." },
+
+      // --- LÜCKENTEXT (8 Fragen) ---
+      { id: 58, category: "Lückentext", prompt: "Ergänzen Sie: „Franziska hat am Montag ___ Zeit für Niels.“", options: ["keine", "nicht", "kein", "keinen"], correctIndex: 0, explanation: "„Zeit“ ist feminin, daher „keine Zeit“ (Negation eines Nomens)." },
+      { id: 59, category: "Lückentext", prompt: "Ergänzen Sie: „Der Supermarkt ist ___ 7 bis 22 Uhr geöffnet.“", options: ["von", "ab", "am", "um"], correctIndex: 0, explanation: "Zeiträume werden mit „von ... bis“ angegeben." },
+      { id: 60, category: "Lückentext", prompt: "Ergänzen Sie: „Ich habe ___ 17 Uhr einen Termin beim Arzt.“", options: ["um", "am", "in", "von"], correctIndex: 0, explanation: "Uhrzeiten werden mit der Präposition „um“ angegeben." },
+      { id: 61, category: "Lückentext", prompt: "Ergänzen Sie: „Niels arbeitet oft ___ Abend.“", options: ["am", "im", "um", "in"], correctIndex: 0, explanation: "Tageszeiten (außer Nacht) stehen mit „am“ (am Abend)." },
+      { id: 62, category: "Lückentext", prompt: "Ergänzen Sie: „Ich arbeite ___ der Nacht.“", options: ["in", "am", "um", "an"], correctIndex: 0, explanation: "Ausnahme bei Tageszeiten: „in der Nacht“." },
+      { id: 63, category: "Lückentext", prompt: "Ergänzen Sie: „Das Wetter ist heute ___ gut.“", options: ["nicht", "kein", "keine", "keinen"], correctIndex: 0, explanation: "Adjektive werden mit „nicht“ verneint." },
+      { id: 64, category: "Lückentext", prompt: "Ergänzen Sie: „Ich habe ___ Computer, aber ein Tablet.“", options: ["keinen", "kein", "keine", "nicht"], correctIndex: 0, explanation: "„Computer“ ist maskulin (der Computer). Akkusativ: „keinen Computer“." },
+      { id: 65, category: "Lückentext", prompt: "Ergänzen Sie: „Franziska schreibt am Freitagabend ein Referat ___ zwei Kommilitonen.“", options: ["mit", "zu", "bei", "für"], correctIndex: 0, explanation: "Man arbeitet „mit“ jemandem zusammen (mit zwei Kommilitonen)." }
+    ];
+
+    let activeCategory = "Alle Rubriken";
+    let filteredQuestions = [...QUESTIONS];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const categoryTabsEl = document.getElementById("category-tabs");
+    const qNumEl = document.getElementById("q-num");
+    const qCatEl = document.getElementById("q-cat");
+    const qTextEl = document.getElementById("q-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackContainer = document.getElementById("feedback-container");
+    const nextBtn = document.getElementById("next-btn");
+    const audioContainer = document.getElementById("audio-container");
+    const scoreValEl = document.getElementById("score-val");
+    const maxScoreValEl = document.getElementById("max-score-val");
+    const questionView = document.getElementById("question-view");
+    const resultView = document.getElementById("result-view");
+    const finalScoreEl = document.getElementById("final-score");
+    const finalMaxEl = document.getElementById("final-max");
+
+    function renderCategories() {
+      categoryTabsEl.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const count = cat === "Alle Rubriken" ? QUESTIONS.length : QUESTIONS.filter(q => q.category === cat).length;
+        const btn = document.createElement("button");
+        btn.className = "cat-btn " + (activeCategory === cat ? "active" : "");
+        btn.textContent = `${cat} (${count})`;
+        btn.onclick = () => {
+          activeCategory = cat;
+          filterQuestions();
+          renderCategories();
+        };
+        categoryTabsEl.appendChild(btn);
+      });
+    }
+
+    function filterQuestions() {
+      if (activeCategory === "Alle Rubriken") {
+        filteredQuestions = [...QUESTIONS];
+      } else {
+        filteredQuestions = QUESTIONS.filter(q => q.category === activeCategory);
+      }
+      currentIndex = 0;
+      score = 0;
+      scoreValEl.textContent = "0";
+      maxScoreValEl.textContent = filteredQuestions.length;
+      renderQuestion();
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function playAudio(text) {
+      if (!("speechSynthesis" in window)) return;
+      stopSpeech();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "de-DE";
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderQuestion() {
+      if (currentIndex >= filteredQuestions.length) {
+        showResult();
+        return;
+      }
+
+      answered = false;
+      const q = filteredQuestions[currentIndex];
+
+      qNumEl.textContent = `Frage ${currentIndex + 1} / ${filteredQuestions.length}`;
+      qCatEl.textContent = q.category;
+      qTextEl.textContent = q.prompt;
+
+      audioContainer.innerHTML = "";
+      if (q.audioText && q.transcript) {
+        const audioBox = document.createElement("div");
+        audioBox.className = "audio-box";
+        
+        const ctrl = document.createElement("div");
+        ctrl.className = "audio-controls";
+        
+        const listenBtn = document.createElement("button");
+        listenBtn.className = "audio-btn primary";
+        listenBtn.textContent = "Hören";
+        listenBtn.onclick = () => playAudio(q.audioText);
+        
+        const transBtn = document.createElement("button");
+        transBtn.className = "audio-btn";
+        transBtn.textContent = "Transkript anzeigen";
+        
+        const transDiv = document.createElement("div");
+        transDiv.className = "transcript";
+        transDiv.textContent = q.transcript;
+        
+        transBtn.onclick = () => {
+          if (transDiv.style.display === "none" || transDiv.style.display === "") {
+            transDiv.style.display = "block";
+            transBtn.textContent = "Transkript ausblenden";
+          } else {
+            transDiv.style.display = "none";
+            transBtn.textContent = "Transkript anzeigen";
+          }
+        };
+
+        ctrl.appendChild(listenBtn);
+        ctrl.appendChild(transBtn);
+        audioBox.appendChild(ctrl);
+        audioBox.appendChild(transDiv);
+        audioContainer.appendChild(audioBox);
+      }
+
+      optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => checkAnswer(i);
+        optionsContainer.appendChild(btn);
+      });
+
+      feedbackContainer.innerHTML = "";
+      nextBtn.style.display = "none";
+      questionView.style.display = "block";
+      resultView.style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      
+      const q = filteredQuestions[currentIndex];
+      const allBtns = optionsContainer.querySelectorAll(".opt-btn");
+      const letters = ["A", "B", "C", "D"];
+      
+      allBtns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correctIndex) {
+          btn.classList.add("correct");
+        } else if (i === selectedIndex && selectedIndex !== q.correctIndex) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("disabled");
+        }
+      });
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        score++;
+        scoreValEl.textContent = score;
+      }
+
+      const fb = document.createElement("div");
+      fb.className = "feedback " + (isCorrect ? "ok" : "err");
+      fb.innerHTML = `
+        <div class="head">${isCorrect ? "Richtig gelöst! (+1 Punkt)" : `Nicht ganz – richtig ist ${letters[q.correctIndex]}: „${q.options[q.correctIndex]}“.`}</div>
+        <div class="desc">${q.explanation}</div>
+      `;
+      feedbackContainer.appendChild(fb);
+
+      nextBtn.style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+      stopSpeech();
+      currentIndex++;
+      if (currentIndex < filteredQuestions.length) {
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      questionView.style.display = "none";
+      resultView.style.display = "block";
+      finalScoreEl.textContent = score;
+      finalMaxEl.textContent = filteredQuestions.length;
+    }
+
+    function restartQuiz() {
+      stopSpeech();
+      currentIndex = 0;
+      score = 0;
+      scoreValEl.textContent = "0";
+      maxScoreValEl.textContent = filteredQuestions.length;
+      questionView.style.display = "block";
+      resultView.style.display = "none";
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    nextBtn.onclick = nextQuestion;
+    document.getElementById("reset-btn").onclick = restartQuiz;
+
+    // Initial starten
+    renderCategories();
+    renderQuestion();
+  </script>
+</body>
+</html>
